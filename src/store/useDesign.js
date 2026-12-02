@@ -26,7 +26,15 @@ export const useDesign = create((set, get) => ({
   resizing: null, // set while a size handle is being dragged
 
   load: (rec) => {
-    const rooms = rec.data?.rooms || []
+    // saved curtains from before the depth change: give them the new depth so they clear the window sill
+    const rooms = (rec.data?.rooms || []).map((r) => ({
+      ...r,
+      items: (r.items || []).map((it) => {
+        if (it.type !== 'curtains' || it.d >= 0.2) return it
+        const fixed = { ...it, d: 0.26 }
+        return { ...fixed, ...constrain(fixed, fixed.x, fixed.z, r) }
+      }),
+    }))
     set({
       design: {
         id: rec.id, name: rec.name, units: rec.data?.units || 'metric', rooms,
@@ -149,6 +157,10 @@ export const useDesign = create((set, get) => ({
     get().checkpoint()
     const copy = { ...src, id: uid(), x: src.x + 0.3, z: src.z + 0.3 }
     set((s) => ({ ...mutateRoom(s, (r) => ({ ...r, items: resolveStacking([...r.items, { ...copy, ...constrain(copy, copy.x, copy.z, r) }]) })), selectedId: copy.id }))
+  },
+  setOpen: (id, open) => {
+    get().checkpoint()
+    get().updateItem(id, { open })
   },
   rotateItem: (id, delta) => {
     get().checkpoint()

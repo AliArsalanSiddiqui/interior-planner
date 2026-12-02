@@ -11,6 +11,7 @@ export function HelpDialog({ onClose, onTour }) {
           <li><strong>Resize it:</strong> click it, then drag the round handles on its sides (width, depth) and top (height). The bar above it rotates, copies, recolours or deletes it. Click empty space to deselect.</li>
           <li><strong>Stack things:</strong> drag a TV, lamp, laptop, vase or books onto a TV unit, table, desk or shelf.</li>
           <li><strong>Look around:</strong> use <b>3D view</b> (drag to turn the room), <b>Top view</b> or <b>Walk inside</b>. Scroll or use + / − to zoom; keep zooming in to step inside the room.</li>
+          <li><strong>Curtains:</strong> select them and press Open / Close in the bar above, or in the Properties panel. Closed curtains block the sunlight.</li>
           <li><strong>Colours:</strong> open the Colours tab to recolour walls, floor and furniture together.</li>
           <li><strong>Sunlight &amp; lamps:</strong> shows where the sun shines in through the windows, and turns lamps on.</li>
           <li><strong>Other rooms:</strong> use the room menu at the top (or the [ and ] keys).</li>

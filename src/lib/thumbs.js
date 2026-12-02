@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { CATALOG, CATALOG_BY_TYPE } from './furniture'
+import { CATALOG, CATALOG_BY_TYPE, partsOf } from './furniture'
 import { roleColors } from './colors'
 import { wallGeometry, wallHoles, wallLayout, wallOf, WALL_T } from './walls'
 import { ROOM_TYPES } from './rooms'
@@ -10,7 +10,7 @@ export function buildItemGroup(item) {
   const def = CATALOG_BY_TYPE[item.type]
   const colors = roleColors(item.color)
   const g = new THREE.Group()
-  def.parts.forEach((p, i) => {
+  partsOf(def, item).forEach((p, i) => {
     const geo = p.t === 'c' ? new THREE.CylinderGeometry(0.5, 0.5, 1, 24) : p.t === 's' ? new THREE.SphereGeometry(0.5, 24, 16) : new THREE.BoxGeometry(1, 1, 1)
     const mat = new THREE.MeshStandardMaterial({ color: colors[p.c], roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -(i + 1) })
     if (p.c === 'q') { mat.transparent = true; mat.opacity = 0.35; mat.depthWrite = false }

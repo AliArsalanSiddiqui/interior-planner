@@ -18,7 +18,7 @@ function Dim({ id, label, value, def, units, onChange, checkpoint }) {
 
 export default function Inspector({ room, units }) {
   const selectedId = useDesign((s) => s.selectedId)
-  const { updateRoom, updateItem, checkpoint, removeItem, duplicateItem, rotateItem } = useDesign.getState()
+  const { updateRoom, updateItem, checkpoint, removeItem, duplicateItem, rotateItem, setOpen } = useDesign.getState()
   const item = room.items.find((i) => i.id === selectedId)
   const def = item && CATALOG_BY_TYPE[item.type]
   const deg = item ? Math.round(((item.rot * 180) / Math.PI) % 360 + 360) % 360 : 0
@@ -29,6 +29,15 @@ export default function Inspector({ room, units }) {
         <section>
           <h2>{item.name}</h2>
           <p className="muted">{formatLength(item.w, units)} wide · {formatLength(item.d, units)} deep · {formatLength(item.h, units)} high</p>
+          {item.type === 'curtains' && (
+            <div className="field stack"><span>Curtains</span>
+              <div className="segmented full" role="group" aria-label="Open or close the curtains">
+                <button className={item.open !== false ? 'on' : ''} aria-pressed={item.open !== false} onClick={() => setOpen(item.id, true)}>Open</button>
+                <button className={item.open === false ? 'on' : ''} aria-pressed={item.open === false} onClick={() => setOpen(item.id, false)}>Closed</button>
+              </div>
+              <small className="muted">Closed curtains also block the sunlight coming through the window.</small>
+            </div>
+          )}
           {item.onId && <p className="rest-note"><Icon name="layers" size={15} />Resting on {room.items.find((o) => o.id === item.onId)?.name || 'a surface'}</p>}
           {!def.opening && (
             <>

@@ -13,6 +13,21 @@ const legs = (x, z, y, sx, sy, sz, c = 'd') => [
   B([-x, y, z], [sx, sy, sz], c), B([x, y, z], [sx, sy, sz], c),
 ]
 
+// t = how open the curtains are: 0 closed, 1 fully open (gathered at the sides).
+function curtainParts(item, t) {
+  const pw = 0.5 - 0.3 * t // width of one panel as a fraction of the whole
+  const cx = 0.5 - pw / 2 // distance of a panel's centre from the middle
+  const depth = 0.14 + 0.08 * t // bunched curtains are thicker
+  const out = [
+    B([-0.5, 0.99, 0], [0.012, 0.015, 0.8], 'k'), B([0.5, 0.99, 0], [0.012, 0.015, 0.8], 'k'), B([0, 0.99, 0.28], [1.06, 0.015, 0.08], 'k'),
+  ]
+  for (const side of [-1, 1]) {
+    out.push(B([side * cx, 0.49, 0.28], [pw, 0.98, depth]))
+    for (const f of [-1, 1]) out.push(B([side * cx + f * pw * 0.28, 0.49, 0.28 + depth / 2], [pw * 0.2, 0.98, 0.06], 'd'))
+  }
+  return out
+}
+
 export const CATEGORIES = ['All', 'Bedroom', 'Living', 'Dining', 'Kitchen', 'Bath', 'Study', 'Lighting', 'Decor', 'Openings']
 
 // role = which colour of a theme (palette) applies. fixed = never recoloured by themes.
@@ -114,8 +129,11 @@ export const CATALOG = [
     parts: [B([0, 0.5, 0], [1, 1, 1], 'd'), B([0, 0.5, 0.5], [0.88, 0.86, 0.1], 'w'), B([-0.15, 0.45, 0.55], [0.4, 0.45, 0.1]), B([0.22, 0.6, 0.55], [0.26, 0.28, 0.1], 'a')] },
   { type: 'mirror', name: 'Mirror', cat: 'Decor', role: 'wood', opening: true, noCollide: true, w: 0.6, d: 0.04, h: 1.6, elev: 0.2, color: '#a67c52',
     parts: [B([0, 0.5, 0], [1, 1, 1]), B([0, 0.5, 0.5], [0.88, 0.94, 0.1], 'a')] },
-  { type: 'curtains', name: 'Curtains', cat: 'Decor', role: 'accent', opening: true, noCollide: true, w: 1.8, d: 0.12, h: 2.4, elev: 0.05, color: '#c9b79c',
-    parts: [B([-0.3, 0.5, 0.3], [0.38, 1, 0.4]), B([0.3, 0.5, 0.3], [0.38, 1, 0.4]), B([0, 0.99, 0.3], [1.05, 0.015, 0.2], 'k')] },
+  // Curtains hang about 20 cm in front of the wall, clear of a window sill (which sticks out ~16 cm), with rod brackets back to the wall.
+  // Curtains hang about 20 cm in front of the wall, clear of a window sill (which sticks out ~16 cm), with rod brackets back to the wall.
+  // Their shape depends on item.open: open = bunched at both sides, closed = meeting in the middle.
+  { type: 'curtains', name: 'Curtains', cat: 'Decor', role: 'accent', opening: true, noCollide: true, w: 1.8, d: 0.26, h: 2.4, elev: 0.05, color: '#c9b79c', open: true,
+    parts: curtainParts },
 
   // ---- openings ----
   { type: 'door', name: 'Door', cat: 'Openings', role: 'trim', opening: true, hole: true, noCollide: true, w: 0.9, d: 0.1, h: 2.1, color: '#9b6b43',
@@ -125,6 +143,9 @@ export const CATALOG = [
     parts: [B([0, 0.97, 0], [1, 0.06, 1]), B([0, 0.03, 0], [1, 0.06, 1]), B([-0.485, 0.5, 0], [0.03, 1, 1]), B([0.485, 0.5, 0], [0.03, 1, 1]),
       B([0, 0.5, 0], [0.025, 0.9, 0.6]), B([0, 0.5, 0], [0.94, 0.03, 0.6]), B([0, 0.5, 0], [0.94, 0.88, 0.12], 'q'), B([0, 0.0, 0.7], [1.1, 0.04, 0.9])] },
 ]
+
+// Parts of an item (some pieces, like curtains, change shape).
+export const partsOf = (def, item, t) => (typeof def.parts === 'function' ? def.parts(item, t ?? (item.open === false ? 0 : 1)) : def.parts)
 
 export const CATALOG_BY_TYPE = Object.fromEntries(CATALOG.map((c) => [c.type, c]))
 
@@ -139,5 +160,6 @@ export function makeItem(type, palette) {
   return {
     id: uid(), type, name: def.name, x: 0, z: 0, rot: 0, onId: null,
     w: def.w, d: def.d, h: def.h, color: colorFor(def, palette), elev: def.elev || 0,
+    ...(def.open !== undefined ? { open: def.open } : {}),
   }
 }

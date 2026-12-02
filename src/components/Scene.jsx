@@ -1,10 +1,10 @@
-import { forwardRef, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { forwardRef, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Grid, OrbitControls, OrthographicCamera, PerspectiveCamera } from '@react-three/drei'
 import * as THREE from 'three'
 import { useDesign } from '../store/useDesign'
-import { CATALOG_BY_TYPE } from '../lib/furniture'
-import { findOverlaps } from '../lib/layout'
+import { CATALOG_BY_TYPE, partsOf } from '../lib/furniture'
+import { extents, findOverlaps } from '../lib/layout'
 import { roleColors } from '../lib/colors'
 import { sunState } from '../lib/sun'
 import { wallGeometry, wallHoles, wallLayout, WALL_T } from '../lib/walls'
@@ -53,8 +53,17 @@ function Furniture({ item, selected, colliding, readOnly, lampsOn }) {
   const def = CATALOG_BY_TYPE[item.type]
   const startDrag = useDesign((s) => s.startDrag)
   const colors = useMemo(() => roleColors(item.color), [item.color])
+  // curtains slide open and closed
+  const dynamic = Boolean(def) && typeof def.parts === 'function'
+  const target = item.open === false ? 0 : 1
+  const [amt, setAmt] = useState(target)
+  useFrame((_, dt) => {
+    if (!dynamic || amt === target) return
+    setAmt(Math.abs(target - amt) < 0.01 ? target : amt + (target - amt) * Math.min(1, dt * 7))
+  })
   if (!def) return null
   const { w, h, d } = item
+  const parts = partsOf(def, item, dynamic ? amt : undefined)
 
   const onDown = (e) => {
     if (readOnly) return
@@ -72,7 +81,7 @@ function Furniture({ item, selected, colliding, readOnly, lampsOn }) {
 
   return (
     <group position={[item.x, item.elev || 0, item.z]} rotation={[0, item.rot, 0]} onPointerDown={onDown}>
-      {def.parts.map((p, i) => {
+      {parts.map((p, i) => {
         const glass = p.c === 'q'
         const lit = p.c === 'l' && lampsOn
         return (
@@ -114,12 +123,15 @@ function BarTracker({ item, view, barRef }) {
   useFrame(() => {
     const el = barRef.current
     if (!el) return
-    if (view === 'top') v.set(item.x, 0.1, item.z - Math.max(item.w, item.d) / 2 - 0.45)
+    if (view === 'top') v.set(item.x, 0.1, item.z - extents(item).ez / 2 - 0.3)
     else v.set(item.x, (item.elev || 0) + item.h + 0.22, item.z)
     v.project(camera)
     if (v.z > 1) { el.style.visibility = 'hidden'; return }
-    const x = (v.x * 0.5 + 0.5) * size.width
-    const y = (-v.y * 0.5 + 0.5) * size.height
+    // keep the whole bar inside the view, even for pieces near the edge of the screen
+    const bw = el.offsetWidth || 200
+    const bh = el.offsetHeight || 44
+    const x = Math.min(Math.max((v.x * 0.5 + 0.5) * size.width, bw / 2 + 8), size.width - bw / 2 - 8)
+    const y = Math.min(Math.max((-v.y * 0.5 + 0.5) * size.height, bh + 8), size.height - 8)
     el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`
     el.style.visibility = 'visible'
   })
@@ -128,7 +140,8 @@ function BarTracker({ item, view, barRef }) {
 
 const QuickBar = forwardRef(function QuickBar({ item }, ref) {
   const def = CATALOG_BY_TYPE[item.type]
-  const { rotateItem, duplicateItem, removeItem, updateItem, checkpoint } = useDesign.getState()
+  const { rotateItem, duplicateItem, removeItem, updateItem, checkpoint, setOpen } = useDesign.getState()
+  const isOpen = item.open !== false
   return (
     <div ref={ref} className="ctx-bar" style={{ visibility: 'hidden' }} role="toolbar" aria-label={`Quick actions for ${item.name}`}>
       {!def.opening && (
@@ -136,6 +149,11 @@ const QuickBar = forwardRef(function QuickBar({ item }, ref) {
           <button onClick={() => rotateItem(item.id, -Math.PI / 2)} aria-label="Rotate left 90 degrees" title="Rotate left"><Icon name="rotate-left" size={17} /></button>
           <button onClick={() => rotateItem(item.id, Math.PI / 2)} aria-label="Rotate right 90 degrees" title="Rotate right"><Icon name="rotate" size={17} /></button>
         </>
+      )}
+      {item.type === 'curtains' && (
+        <button className="with-label" onClick={() => setOpen(item.id, !isOpen)} aria-label={isOpen ? 'Close the curtains' : 'Open the curtains'} title={isOpen ? 'Close the curtains' : 'Open the curtains'}>
+          <Icon name="curtain" size={17} /><span>{isOpen ? 'Close' : 'Open'}</span>
+        </button>
       )}
       <button onClick={() => duplicateItem(item.id)} aria-label="Duplicate" title="Duplicate"><Icon name="copy" size={17} /></button>
       <label className="ctx-swatch" title="Colour">

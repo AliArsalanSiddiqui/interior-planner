@@ -32,6 +32,7 @@ const P = {
   panel: <><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18" /></>,
   sofa: <><path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3" /><path d="M2 11a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" /></>,
   door: <><path d="M13 4h3a2 2 0 0 1 2 2v14M2 20h3M13 20h9" /><path d="M10 12v.01" /><path d="M13 4.6a1 1 0 0 0-1.2-.9l-6 1.3A2 2 0 0 0 4.2 7v13h9z" /></>,
+  curtain: <><path d="M3 4h18" /><path d="M6 4c1 5 1 11 0 16" /><path d="M10 4c-1 5-1 11 0 16" /><path d="M14 4c1 5 1 11 0 16" /><path d="M18 4c-1 5-1 11 0 16" /></>,
   layers: <><path d="m12 2 10 5-10 5L2 7zM2 17l10 5 10-5M2 12l10 5 10-5" /></>,
 }
 

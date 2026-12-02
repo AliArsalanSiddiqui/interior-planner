@@ -202,7 +202,7 @@ export default function Designer({ shared = false }) {
   }
 
   const room = design?.rooms.find((r) => r.id === activeRoomId)
-  const furnitureCount = room ? room.items.filter((i) => !CATALOG_BY_TYPE[i.type]?.opening).length : 0
+  const furnitureCount = room ? room.items.filter((i) => !CATALOG_BY_TYPE[i.type]?.hole).length : 0
   const overlapCount = useMemo(() => (room ? findOverlaps(room.items).size : 0), [room])
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 3500); return () => clearTimeout(t) }, [toast])
 

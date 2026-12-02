@@ -17,6 +17,7 @@ HCI Lab project (SEL-320). A free web app where users choose the rooms in their 
 - 44 pieces built in code: bedroom, living, dining, kitchen, bath, study, **lighting** (floor, arc, table and desk lamps, pendant, ceiling light, chandelier, wall light), decor (rug, plant, vase, books, laptop, wall art, mirror, curtains) and openings (door, window with frame, bars and glass)
 - **Drag handles on a selected piece**: round handles on the sides resize width and depth (the opposite edge stays put) and one on top resizes height. Doors and windows get width + height, hanging lights get width, rugs get width + depth
 - **Quick-action bar** above the selected piece: rotate left / right, duplicate, colour, delete (same actions as the Properties panel)
+- **Curtains open and close**: a button in the bar above the selected curtains (and Open / Closed in the Properties panel) slides them apart or together; closed curtains block the sunlight through the window
 - Stacking: small items (TV, lamps, laptop, vase, books, plant) rest on surfaces (TV unit, tables, desk, dresser, shelves, counters)
 - **Colours tab**: 13 colour themes (Sage & Cream, Sage & Terracotta, Navy & Terracotta, Warm Neutrals, Scandi Minimal, Japandi, Blush & Navy, Coastal Blue, Olive & Oatmeal, Mocha & Clay, Bold Orange & Navy, Charcoal & Sand, Forest & Brass). One click recolours walls, floor and every piece by role; apply to this room or the whole house
 - Room pictures on the setup page are drawn in 3D from the app's own furniture (no stock photos, no emojis)
