@@ -60,7 +60,7 @@ grant execute on function public.get_shared_design(uuid) to anon, authenticated;
 
 ### Why Google shows `xxxx.supabase.co` instead of "Room Planner"
 Sign-in goes through your Supabase project's address, and until Google has verified your app's name and logo it shows that address in "to continue to ...". To show your app name instead:
-1. In Google Cloud Console open **Google Auth Platform > Branding**. Set the app name, logo, support email and authorised domain, and add the links to your **home page**, **Privacy policy** (`https://your-app.vercel.app/privacy`) and **Terms** (`https://your-app.vercel.app/terms`). Both pages are built into the app. Put your contact email in `src/config.js` first.
+1. In Google Cloud Console open **Google Auth Platform > Branding**. Set the app name, logo, support email and authorised domain, and add the links to your **home page**, **Privacy policy** (`https://your-app.vercel.app/privacy`) and **Terms** (`https://your-app.vercel.app/terms`). Both pages are built into the app. The contact email shown on them is set in `src/config.js`.
 2. Submit the app for verification (publishing status "In production"). Google reviews this by hand and it can take several days.
 3. The other way, which costs money, is a Supabase **custom domain**, so Google shows your own address instead.
 
@@ -80,7 +80,7 @@ In Vercel > **Settings > Domains** add your domain and follow the DNS steps. The
 - [ ] Press Share, open the link in another browser, check it opens read-only
 - [ ] Try Google sign-in
 - [ ] Open the link on a phone and walk through setup, add furniture, and use Walk inside
-- [ ] Put your contact email in `src/config.js` for the Privacy page, then push again
+- [ ] Check the Privacy page shows the right contact email (set in `src/config.js`)
 
 ## 8. If something goes wrong
 | Symptom | Fix |

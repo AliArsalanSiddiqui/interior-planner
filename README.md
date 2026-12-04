@@ -117,6 +117,10 @@ Document these with screenshots as you go:
 
 Several parts of one piece shared exactly the same flat surface (for example a sofa arm and the sofa base on the same side). When two faces sit on the same plane the graphics card cannot decide which one is in front, so it picks one per pixel and the result is a wavy or striped edge. It changes as items move because the choice depends on the exact position, which is why a still scene looked fine. Fix in `src/components/Scene.jsx`: each part of a piece gets a slightly different depth offset (`polygonOffset`), so later parts always win. The earlier shadow settings (bias, 2048 shadow map, fitted shadow camera) stay in as well.
 
+## Logo and contact email
+
+The browser-tab icon is `public/favicon.svg` (with PNG/ICO versions and a web manifest for phones' home screens). To change the contact email shown on the Privacy and Terms pages, edit `src/config.js`.
+
 ## Troubleshooting
 
 - **`permission denied for table designs` after signing in:** Supabase no longer exposes new tables automatically. Run `supabase/fix-permission-denied.sql` once in the SQL Editor.

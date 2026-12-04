@@ -333,21 +333,51 @@ const snap05 = (v) => Math.round(v / 0.05) * 0.05
 // fingers are less precise than a mouse, so handles are bigger on touch screens
 const COARSE = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
 
+// Size handles: small rounded squares that always face the camera and keep the same size on screen.
+// The visible square is tiny so it never hides the piece; an invisible, larger circle around it is the grab area
+// (bigger on touch screens). Sizes below are in screen pixels.
+const HANDLE = COARSE ? { vis: 6, hit: 24 } : { vis: 4, hit: 13 }
+function roundedSquare(half, r) {
+  const s = new THREE.Shape()
+  const x = -half
+  const y = -half
+  const w = half * 2
+  s.moveTo(x + r, y)
+  s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r)
+  s.lineTo(x + w, y + w - r); s.quadraticCurveTo(x + w, y + w, x + w - r, y + w)
+  s.lineTo(x + r, y + w); s.quadraticCurveTo(x, y + w, x, y + w - r)
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y)
+  return new THREE.ShapeGeometry(s)
+}
+const handleOuter = roundedSquare(HANDLE.vis + 1.6, 2.2)
+const handleInner = roundedSquare(HANDLE.vis, 1.4)
+const handleHit = new THREE.CircleGeometry(HANDLE.hit, 14)
+
 function Handle({ position, cursor, onStart }) {
   const ref = useRef()
-  const { camera } = useThree()
+  const [hover, setHover] = useState(false)
+  const { camera, size } = useThree()
   useFrame(() => {
-    if (!ref.current) return
-    const s = camera.isOrthographicCamera ? (COARSE ? 20 : 11) / camera.zoom : camera.position.distanceTo(ref.current.position) * (COARSE ? 0.024 : 0.012)
-    ref.current.scale.setScalar(Math.max(s, 0.02))
+    const g = ref.current
+    if (!g) return
+    g.quaternion.copy(camera.quaternion) // face the camera
+    const perPixel = camera.isOrthographicCamera ? 1 / camera.zoom : (2 * camera.position.distanceTo(g.position) * Math.tan((camera.fov * Math.PI) / 360)) / size.height
+    g.scale.setScalar(perPixel * (hover ? 1.35 : 1))
   })
   return (
     <group ref={ref} position={position}
       onPointerDown={(e) => { e.stopPropagation(); onStart(e) }}
-      onPointerOver={() => { document.body.style.cursor = cursor }}
-      onPointerOut={() => { document.body.style.cursor = '' }}>
-      <mesh renderOrder={20} userData={{ isHandle: true }}><sphereGeometry args={[1.35, 16, 12]} /><meshBasicMaterial color="#b4532f" depthTest={false} transparent /></mesh>
-      <mesh renderOrder={21} userData={{ isHandle: true }}><sphereGeometry args={[0.95, 16, 12]} /><meshBasicMaterial color="#ffffff" depthTest={false} transparent /></mesh>
+      onPointerOver={() => { setHover(true); document.body.style.cursor = cursor }}
+      onPointerOut={() => { setHover(false); document.body.style.cursor = '' }}>
+      <mesh geometry={handleHit} renderOrder={20} userData={{ isHandle: true }}>
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} depthTest={false} />
+      </mesh>
+      <mesh geometry={handleOuter} renderOrder={21} userData={{ isHandle: true }}>
+        <meshBasicMaterial color="#b4532f" transparent opacity={0.9} depthTest={false} />
+      </mesh>
+      <mesh geometry={handleInner} renderOrder={22} position={[0, 0, 0.001]} userData={{ isHandle: true }}>
+        <meshBasicMaterial color={hover ? '#b4532f' : '#ffffff'} transparent opacity={0.92} depthTest={false} />
+      </mesh>
     </group>
   )
 }
@@ -359,17 +389,18 @@ function ResizeHandles({ item, view }) {
   const startResize = useDesign((s) => s.startResize)
   useEffect(() => () => { document.body.style.cursor = '' }, [])
   if (!def) return null
+  const OUT = 0.07 // handles sit just outside the piece, so they never cover it
   const r = item.rot
   const ax = new THREE.Vector3(Math.cos(r), 0, -Math.sin(r))
   const az = new THREE.Vector3(Math.sin(r), 0, Math.cos(r))
-  const mid = (item.elev || 0) + item.h / 2
-  const c = new THREE.Vector3(item.x, mid, item.z)
-  const base = { id: item.id, planeY: mid, cx: item.x, cz: item.z, elev: item.elev || 0 }
+  const yMid = (item.elev || 0) + Math.min(item.h / 2, 0.45)
+  const c = new THREE.Vector3(item.x, yMid, item.z)
+  const base = { id: item.id, planeY: yMid, cx: item.x, cz: item.z, elev: item.elev || 0, out: OUT }
   const side = (kind, axis, sign, half) => {
     const a = axis.clone().multiplyScalar(sign)
     return {
       key: kind + sign,
-      pos: c.clone().addScaledVector(a, half).toArray(),
+      pos: c.clone().addScaledVector(a, half + OUT).toArray(),
       cursor: 'ew-resize',
       start: () => startResize({ ...base, kind, axis: a.toArray(), fixed: c.clone().addScaledVector(a, -half).toArray() }),
     }
@@ -377,7 +408,7 @@ function ResizeHandles({ item, view }) {
   const hs = [side('w', ax, 1, item.w / 2), side('w', ax, -1, item.w / 2)]
   if (!def.opening && !def.ceiling) hs.push(side('d', az, 1, item.d / 2), side('d', az, -1, item.d / 2))
   if (view !== 'top' && !def.ceiling && item.h >= 0.1) {
-    hs.push({ key: 'h', pos: [item.x, (item.elev || 0) + item.h, item.z], cursor: 'ns-resize', start: () => startResize({ ...base, kind: 'h' }) })
+    hs.push({ key: 'h', pos: [item.x, (item.elev || 0) + item.h + OUT, item.z], cursor: 'ns-resize', start: () => startResize({ ...base, kind: 'h' }) })
   }
   return hs.map((h) => <Handle key={h.key} position={h.pos} cursor={h.cursor} onStart={h.start} />)
 }
@@ -399,14 +430,14 @@ function ResizeController() {
         const n = new THREE.Vector3(dir.x, 0, dir.z)
         if (n.lengthSq() < 1e-4) return
         const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(n.normalize(), new THREE.Vector3(resizing.cx, 0, resizing.cz))
-        if (ray.ray.intersectPlane(plane, v)) st.updateItem(resizing.id, { h: clamp(snap05(v.y - resizing.elev), 0.05, 4) })
+        if (ray.ray.intersectPlane(plane, v)) st.updateItem(resizing.id, { h: clamp(snap05(v.y - resizing.elev - resizing.out), 0.05, 4) })
         return
       }
       const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -resizing.planeY)
       if (!ray.ray.intersectPlane(plane, v)) return
       const a = new THREE.Vector3(...resizing.axis)
       const fixed = new THREE.Vector3(...resizing.fixed)
-      const size = clamp(snap05(v.sub(fixed).dot(a)), 0.1, 6)
+      const size = clamp(snap05(v.sub(fixed).dot(a) - resizing.out), 0.1, 6)
       const center = fixed.addScaledVector(a, size / 2)
       st.updateItem(resizing.id, resizing.kind === 'w' ? { w: size, x: center.x, z: center.z } : { d: size, x: center.x, z: center.z })
     }

@@ -47,7 +47,7 @@ export function Terms() {
         <li>We may change or stop the service, and we may remove accounts that misuse it.</li>
         <li>We do our best to keep your designs safe, but we cannot guarantee they will never be lost, so export a picture of anything important.</li>
       </ul>
-      <p>See also the <Link to="/privacy">privacy policy</Link>.</p>
+      <p>Questions? {CONTACT_EMAIL ? <>Write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. </> : null}See also the <Link to="/privacy">privacy policy</Link>.</p>
     </Shell>
   )
 }
