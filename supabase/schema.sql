@@ -14,6 +14,11 @@ create table if not exists public.designs (
 
 create index if not exists designs_user_idx on public.designs (user_id, updated_at desc);
 
+-- IMPORTANT: Supabase no longer lets the API see new tables automatically (changed in 2026).
+-- Without these grants, signed-in users get "permission denied for table designs".
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.designs to authenticated;
+
 alter table public.designs enable row level security;
 
 -- Owners can do everything with their own designs.

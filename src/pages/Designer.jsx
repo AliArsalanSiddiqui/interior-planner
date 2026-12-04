@@ -15,6 +15,8 @@ import { SunPanel, ViewBar, ZoomControls } from '../components/StageControls'
 import { HelpDialog, ShareDialog } from '../components/Dialogs'
 import Icon from '../components/Icon'
 import Tour from '../components/Tour'
+import MoreMenu from '../components/MoreMenu'
+import { useMediaQuery } from '../hooks'
 import { CATALOG_BY_TYPE } from '../lib/furniture'
 
 async function makeThumbnail(dataUrl) {
@@ -60,6 +62,9 @@ export default function Designer({ shared = false }) {
   const view = useDesign((s) => s.view)
   const canUndo = useDesign((s) => s.past.length > 0)
   const canRedo = useDesign((s) => s.future.length > 0)
+  const selectedId = useDesign((s) => s.selectedId)
+  const isMobile = useMediaQuery('(max-width: 900px)')
+  const [sheet, setSheet] = useState(null) // phone layout: which bottom sheet is open
   const st = useDesign.getState
 
   const [error, setError] = useState('')
@@ -213,6 +218,76 @@ export default function Designer({ shared = false }) {
 
   const statusText = { saved: 'All changes saved', saving: 'Saving…', unsaved: 'Unsaved changes', error: 'Save failed' }[status]
   const showLeft = !readOnly && leftOpen
+
+  if (isMobile) {
+    const titles = { furniture: 'Furniture', colours: 'Colours', edit: 'Edit' }
+    const toggle = (name) => setSheet((cur) => (cur === name ? null : name))
+    return (
+      <div className="designer mobile">
+        <header className="toolbar m-toolbar">
+          <Link className="btn ghost small icon-only" to="/" aria-label={shared ? 'Home' : 'Back to my designs'}><Icon name="back" size={18} /></Link>
+          <RoomSwitcher rooms={design.rooms} activeId={activeRoomId} units={design.units} onChange={(rid) => st().setActive(rid)} />
+          {!readOnly && (
+            <div className="btn-group" role="group" aria-label="History">
+              <button className="btn small icon-only" onClick={() => st().undo()} disabled={!canUndo} aria-label="Undo"><Icon name="undo" size={17} /></button>
+              <button className="btn small icon-only" onClick={() => st().redo()} disabled={!canRedo} aria-label="Redo"><Icon name="redo" size={17} /></button>
+            </div>
+          )}
+          <MoreMenu design={design} readOnly={readOnly} shared={shared} status={status} statusText={statusText}
+            onName={(n) => st().setName(n)} onUnits={(u) => st().setUnits(u)} onExport={exportPng} onShare={share}
+            onSave={() => save(true)} onCopy={saveCopy} onHelp={() => setShowHelp(true)} onTour={() => setShowTour(true)} />
+        </header>
+
+        <section className="stage" data-tour="stage" aria-label="Room view">
+          <Scene room={room} readOnly={readOnly} captureRef={captureRef} apiRef={apiRef} sun={design.sun} />
+          <div className="stage-tl"><SunPanel sun={design.sun} onChange={(p) => st().setSun(p)} readOnly={readOnly} /></div>
+          {!readOnly && furnitureCount === 0 && !sheet && (
+            <div className="empty-hint" role="note">
+              <strong>This room is empty</strong>
+              <p>Tap <b>Furniture</b> at the bottom, then tap a piece to put it in the room.</p>
+              <button className="btn small primary" onClick={() => setSheet('furniture')}>Open furniture</button>
+            </div>
+          )}
+          <ZoomControls apiRef={apiRef} />
+          <ViewBar apiRef={apiRef} />
+          <div className={'stage-info' + (view === 'walk' ? ' walk' : '')} role="status">
+            <span>{room.name}: {formatSize(room.width, room.length, design.units)}</span>
+            {overlapCount > 0 && <span className="warn"><Icon name="alert" size={15} />{overlapCount} items overlap</span>}
+            {view === 'walk' && <span className="muted">Drag to look · + / − to walk</span>}
+          </div>
+        </section>
+
+        {sheet && !readOnly && (
+          <section className="sheet" aria-label={titles[sheet]}>
+            <div className="sheet-head">
+              <strong>{titles[sheet]}</strong>
+              <button className="collapse-btn" onClick={() => setSheet(null)} aria-label="Close panel"><Icon name="x" size={18} /></button>
+            </div>
+            <div className="sheet-body">
+              {sheet === 'furniture' && <Catalog units={design.units} onAdded={() => setSheet(null)} />}
+              {sheet === 'colours' && <StylePanel room={room} />}
+              {sheet === 'edit' && <Inspector room={room} units={design.units} />}
+            </div>
+          </section>
+        )}
+
+        {!readOnly && (
+          <nav className="bottom-bar" aria-label="Tools">
+            <button data-tour="panel" className={sheet === 'furniture' ? 'on' : ''} aria-pressed={sheet === 'furniture'} onClick={() => toggle('furniture')}><Icon name="sofa" size={20} /><span>Furniture</span></button>
+            <button data-tour="colours-tab" className={sheet === 'colours' ? 'on' : ''} aria-pressed={sheet === 'colours'} onClick={() => toggle('colours')}><Icon name="palette" size={20} /><span>Colours</span></button>
+            <button className={sheet === 'edit' ? 'on' : ''} aria-pressed={sheet === 'edit'} onClick={() => toggle('edit')}>
+              <Icon name="sliders" size={20} /><span>Edit{selectedId ? ' piece' : ' room'}</span>{selectedId && <i className="dot" aria-hidden="true" />}
+            </button>
+          </nav>
+        )}
+
+        {showHelp && <HelpDialog onClose={() => setShowHelp(false)} onTour={() => { setShowHelp(false); setShowTour(true) }} />}
+        {showTour && <Tour steps={TOUR} onClose={endTour} />}
+        {shareUrl && <ShareDialog url={shareUrl} onStop={stopSharing} onClose={() => setShareUrl('')} />}
+        {toast && <div className="toast" role="status">{toast}</div>}
+      </div>
+    )
+  }
 
   return (
     <div className="designer">

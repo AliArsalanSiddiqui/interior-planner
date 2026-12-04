@@ -330,13 +330,15 @@ function DragController() {
 
 // ---------- resizing by dragging the handles on a selected piece ----------
 const snap05 = (v) => Math.round(v / 0.05) * 0.05
+// fingers are less precise than a mouse, so handles are bigger on touch screens
+const COARSE = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
 
 function Handle({ position, cursor, onStart }) {
   const ref = useRef()
   const { camera } = useThree()
   useFrame(() => {
     if (!ref.current) return
-    const s = camera.isOrthographicCamera ? 11 / camera.zoom : camera.position.distanceTo(ref.current.position) * 0.012
+    const s = camera.isOrthographicCamera ? (COARSE ? 20 : 11) / camera.zoom : camera.position.distanceTo(ref.current.position) * (COARSE ? 0.024 : 0.012)
     ref.current.scale.setScalar(Math.max(s, 0.02))
   })
   return (

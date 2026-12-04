@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
-const CARD_W = 340
 
 // A short guided tour: dims the page, highlights one control at a time and explains it in plain words.
 export default function Tour({ steps, onClose }) {
@@ -43,10 +42,14 @@ export default function Tour({ steps, onClose }) {
   if (!step || !rect) return null
   const vw = window.innerWidth
   const vh = window.innerHeight
+  const CARD_W = Math.min(340, vw - 20)
   const pad = 12
   let left
   let top
-  const place = step.place || 'below'
+  let place = step.place || 'below'
+  // on narrow screens or near the edges, pick a side where the card actually fits
+  if (place === 'right' && rect.x + rect.w + pad + CARD_W > vw) place = rect.y > vh / 2 ? 'above' : 'below'
+  if (place === 'below' && rect.y + rect.h + pad + cardH > vh) place = 'above'
   if (place === 'right') { left = rect.x + rect.w + pad; top = rect.y + 8 }
   else if (place === 'above') { left = rect.x + rect.w / 2 - CARD_W / 2; top = rect.y - cardH - pad }
   else if (place === 'inside') { left = rect.x + rect.w / 2 - CARD_W / 2; top = rect.y + rect.h / 2 - cardH / 2 }

@@ -16,7 +16,7 @@ function useCatalogThumbs() {
   return thumbs
 }
 
-export default function Catalog({ units }) {
+export default function Catalog({ units, onAdded }) {
   const addItem = useDesign((s) => s.addItem)
   const thumbs = useCatalogThumbs()
   const [cat, setCat] = useState('All')
@@ -36,7 +36,7 @@ export default function Catalog({ units }) {
       <ul className="catalog">
         {list.map((c) => (
           <li key={c.type}>
-            <button className="catalog-item" onClick={() => addItem(c.type)}
+            <button className="catalog-item" onClick={() => { addItem(c.type); onAdded?.() }}
               title={c.small ? `Add ${c.name} (it rests on tables and units)` : c.ceiling ? `Add ${c.name} (hangs from the ceiling)` : c.opening ? `Add ${c.name} (snaps to a wall)` : `Add ${c.name} to the room`}>
               <span className="ci-thumb">
                 {thumbs[c.type] ? <img src={thumbs[c.type]} alt="" draggable="false" /> : <span className="ci-loading" aria-hidden="true" />}

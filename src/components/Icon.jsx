@@ -33,6 +33,9 @@ const P = {
   sofa: <><path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3" /><path d="M2 11a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" /></>,
   door: <><path d="M13 4h3a2 2 0 0 1 2 2v14M2 20h3M13 20h9" /><path d="M10 12v.01" /><path d="M13 4.6a1 1 0 0 0-1.2-.9l-6 1.3A2 2 0 0 0 4.2 7v13h9z" /></>,
   curtain: <><path d="M3 4h18" /><path d="M6 4c1 5 1 11 0 16" /><path d="M10 4c-1 5-1 11 0 16" /><path d="M14 4c1 5 1 11 0 16" /><path d="M18 4c-1 5-1 11 0 16" /></>,
+  more: <><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></>,
+  sliders: <><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" /></>,
+  x: <><path d="M18 6 6 18M6 6l12 12" /></>,
   layers: <><path d="m12 2 10 5-10 5L2 7zM2 17l10 5 10-5M2 12l10 5 10-5" /></>,
 }
 

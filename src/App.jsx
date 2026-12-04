@@ -4,6 +4,7 @@ import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import HouseSetup from './pages/HouseSetup'
 import Designer from './pages/Designer'
+import { Privacy, Terms } from './pages/Legal'
 
 function Protected({ children }) {
   const { authed, loading } = useAuth()
@@ -15,6 +16,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/privacy" element={<Privacy />} />
+      <Route path="/terms" element={<Terms />} />
       <Route path="/" element={<Protected><Dashboard /></Protected>} />
       <Route path="/new" element={<Protected><HouseSetup /></Protected>} />
       <Route path="/design/:id" element={<Protected><Designer /></Protected>} />

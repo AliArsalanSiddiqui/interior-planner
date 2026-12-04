@@ -22,6 +22,7 @@ HCI Lab project (SEL-320). A free web app where users choose the rooms in their 
 - **Colours tab**: 13 colour themes (Sage & Cream, Sage & Terracotta, Navy & Terracotta, Warm Neutrals, Scandi Minimal, Japandi, Blush & Navy, Coastal Blue, Olive & Oatmeal, Mocha & Clay, Bold Orange & Navy, Charcoal & Sand, Forest & Brass). One click recolours walls, floor and every piece by role; apply to this room or the whole house
 - Room pictures on the setup page are drawn in 3D from the app's own furniture (no stock photos, no emojis)
 - **Sunlight & lamps** panel (with a small compass diagram, time-of-day presets, and "top wall faces North/East/South/West"): real openings are cut into the walls for doors and windows; a sun (time of day + which wall faces north) shines through them and casts shadows; the ceiling blocks the sun, so light only ever enters through windows and doors, a ceiling blocks all other light (sun only enters through windows), and "Lamps on" lights the lamps
+- **Works on phones**: compact top bar with a More menu, bottom bar for Furniture / Colours / Edit, finger-sized handles, tap to select and drag to move
 - Overlap warning (red), snap to grid, items stay inside the room, doors/windows/wall items snap to walls
 - Undo / redo, autosave, thumbnails, export image, share by read-only link, "Save a copy"
 - Keyboard: arrows nudge, R rotate, Delete remove, Ctrl+Z / Ctrl+Y, Ctrl+D duplicate
@@ -68,7 +69,9 @@ The anon key is safe in the browser because row-level security (in `schema.sql`)
 3. Paste the Client ID and Secret into that Supabase page and enable it.
 4. In **Authentication > URL Configuration**, add `http://localhost:5173` and your deployed URL to the allowed redirect URLs.
 
-## 4. Deploy for free (Vercel)
+## 4. Deploy for free
+
+Full production guide (hosting options, Supabase and Google settings, checklist, troubleshooting): see **DEPLOY.md**. Short version for Vercel:
 
 1. Push the project to GitHub (`git init`, `git add .`, `git commit -m "init"`, create a repo, `git push`). `.env` is git-ignored, which is correct.
 2. At https://vercel.com, **Add New > Project**, import the repo (framework: Vite, build `npm run build`, output `dist`).
@@ -115,6 +118,9 @@ Document these with screenshots as you go:
 Several parts of one piece shared exactly the same flat surface (for example a sofa arm and the sofa base on the same side). When two faces sit on the same plane the graphics card cannot decide which one is in front, so it picks one per pixel and the result is a wavy or striped edge. It changes as items move because the choice depends on the exact position, which is why a still scene looked fine. Fix in `src/components/Scene.jsx`: each part of a piece gets a slightly different depth offset (`polygonOffset`), so later parts always win. The earlier shadow settings (bias, 2048 shadow map, fitted shadow camera) stay in as well.
 
 ## Troubleshooting
+
+- **`permission denied for table designs` after signing in:** Supabase no longer exposes new tables automatically. Run `supabase/fix-permission-denied.sql` once in the SQL Editor.
+- **Google shows `xxxx.supabase.co` instead of the app name:** see DEPLOY.md section 4.
 
 - **`npm install` fails with ECONNRESET / EPERM (Windows):** close VS Code and any running dev server, delete the `node_modules` folder (and `package-lock.json` if present), run `npm cache verify`, then `npm install --no-audit --no-fund` again. If it still drops, run `npm config set fetch-retries 5` and `npm config set fetch-retry-mintimeout 20000`, turn off any VPN, try a phone hotspot, and add the project folder to your antivirus exclusions.
 - **`EBADENGINE` warnings:** these are only warnings and do not stop the app from running.

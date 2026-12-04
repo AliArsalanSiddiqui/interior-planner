@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth'
+import { Link } from 'react-router-dom'
 import RoomIllustration from '../components/RoomIllustration'
 
 export default function Login() {
@@ -66,6 +67,7 @@ export default function Login() {
           )}
           <button className={'btn wide' + (cloud ? '' : ' primary')} onClick={() => { continueGuest(); nav('/') }}>Continue as guest</button>
           {msg && <p className="error" role="alert">{msg}</p>}
+          <p className="legal-links muted small">By continuing you agree to the <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy policy</Link>.</p>
         </div>
       </section>
     </main>
