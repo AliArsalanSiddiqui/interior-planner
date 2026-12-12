@@ -2,6 +2,7 @@ import { CATALOG_BY_TYPE } from '../lib/furniture'
 import { formatLength } from '../lib/units'
 import { useDesign } from '../store/useDesign'
 import UnitField from './UnitField'
+import { canShowAr } from '../lib/ar'
 import Icon from './Icon'
 
 function Dim({ id, label, value, def, units, onChange, checkpoint }) {
@@ -55,6 +56,11 @@ export default function Inspector({ room, units }) {
           <label className="field stack"><span>Colour</span>
             <input type="color" value={item.color} onFocus={checkpoint} onChange={(e) => updateItem(item.id, { color: e.target.value })} />
           </label>
+          {canShowAr(item) && (
+            <button className="btn wide ar-btn" onClick={() => useDesign.getState().setAr(item.id)} title="Preview this piece at real size in your own room, using your phone camera">
+              <Icon name="cube" size={17} />See it in your room (AR)
+            </button>
+          )}
           <div className="row wrap">
             {!def.opening && <button className="btn small" onClick={() => rotateItem(item.id, Math.PI / 2)}><Icon name="rotate" size={15} />Rotate</button>}
             <button className="btn small" onClick={() => duplicateItem(item.id)}><Icon name="copy" size={15} />Duplicate</button>

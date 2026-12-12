@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { useDesign } from '../store/useDesign'
 import { CATALOG_BY_TYPE, partsOf } from '../lib/furniture'
 import { extents, findOverlaps } from '../lib/layout'
+import { canShowAr } from '../lib/ar'
 import { roleColors } from '../lib/colors'
 import { sunState } from '../lib/sun'
 import { wallGeometry, wallHoles, wallLayout, WALL_T } from '../lib/walls'
@@ -156,6 +157,9 @@ const QuickBar = forwardRef(function QuickBar({ item }, ref) {
         </button>
       )}
       <button onClick={() => duplicateItem(item.id)} aria-label="Duplicate" title="Duplicate"><Icon name="copy" size={17} /></button>
+      {canShowAr(item) && (
+        <button className="with-label" onClick={() => useDesign.getState().setAr(item.id)} aria-label="See it in your room with AR" title="See it in your room with AR"><Icon name="cube" size={17} /><span>AR</span></button>
+      )}
       <label className="ctx-swatch" title="Colour">
         <input type="color" aria-label="Colour" value={item.color} onFocus={checkpoint} onChange={(e) => updateItem(item.id, { color: e.target.value })} />
       </label>

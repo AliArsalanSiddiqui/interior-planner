@@ -74,12 +74,16 @@ In Vercel > **Settings > Domains** add your domain and follow the DNS steps. The
 - Guest designs live only in that one browser. Signed-in designs are in your Supabase database.
 - Share links only work for signed-in users' designs.
 
+## AR on the live site
+AR preview needs **HTTPS**, which Vercel, Netlify and Cloudflare provide automatically, and a phone with **Chrome (Android, ARCore)** or **Safari (iPhone)**. Nothing extra to set up, because the 3D model is built in the browser from the design.
+
 ## 7. Checklist before you share the link
 - [ ] Open the live link in a private/incognito window and create an account with email + password
 - [ ] Create a design, refresh the page, and check it is still there
 - [ ] Press Share, open the link in another browser, check it opens read-only
 - [ ] Try Google sign-in
 - [ ] Open the link on a phone and walk through setup, add furniture, and use Walk inside
+- [ ] On a phone, select a piece, press AR, then View in your room, and place it on your floor
 - [ ] Check the Privacy page shows the right contact email (set in `src/config.js`)
 
 ## 8. If something goes wrong

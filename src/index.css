@@ -105,7 +105,7 @@ input[type=range] { padding: 0; width: 100%; accent-color: var(--brand); height:
 .stage { position: relative; min-height: 0; background: #efe6da; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); } .stage canvas { display: block; touch-action: none; }
 .save-status { font-size: .85rem; color: var(--muted); white-space: nowrap; font-weight: 500; } .save-status.saved { color: var(--sage); } .save-status.error { color: var(--danger); }
 
-.overlay { position: fixed; inset: 0; background: rgba(51, 39, 31, .5); backdrop-filter: blur(3px); display: grid; place-items: center; z-index: 20; padding: 1rem; }
+.overlay { position: fixed; inset: 0; background: rgba(51, 39, 31, .5); backdrop-filter: blur(3px); display: grid; place-items: center; z-index: 200; padding: 1rem; }
 .dialog { background: var(--paper); border-radius: 20px; padding: 1.6rem; width: min(520px, 100%); display: grid; gap: .9rem; box-shadow: var(--shadow-lg); } .dialog h2 { font-size: 1.4rem; }
 .tips { margin: 0; padding-left: 1.2rem; display: grid; gap: .5rem; }
 .toast { position: fixed; bottom: 4.5rem; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: .65rem 1.1rem; border-radius: 12px; z-index: 30; box-shadow: var(--shadow-lg); }
@@ -284,3 +284,16 @@ body.resizing { user-select: none; cursor: col-resize; } body.resizing canvas { 
   .overlay { padding: .5rem; }
   .tour-card { padding: .85rem .9rem; }
 }
+
+/* ---------- AR preview ---------- */
+.ar-dialog { width: min(640px, 100%); max-height: 94vh; max-height: 94dvh; overflow-y: auto; }
+.ar-stage { position: relative; border-radius: 16px; overflow: hidden; background: radial-gradient(circle at 50% 35%, #fffaf2, #ecdfcb); min-height: 280px; }
+.ar-stage model-viewer { display: block; width: 100%; height: min(42vh, 360px); --poster-color: transparent; }
+.ar-wait { display: flex; align-items: center; justify-content: center; gap: .6rem; height: 280px; margin: 0; }
+.ar-wait .ci-loading { width: 36px; height: 36px; border-radius: 50%; }
+.ar-start { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); box-shadow: var(--shadow-lg); }
+.ar-steps { margin: 0; padding-left: 1.2rem; display: grid; gap: .3rem; color: var(--muted); font-size: .92rem; }
+.ar-btn { margin: .2rem 0 .6rem; }
+.ar-dialog .row.spread { flex-wrap: nowrap; align-items: flex-start; margin: 0; }
+.ar-dialog .row.spread .btn { flex: none; }
+@media (max-width: 900px) { .ar-stage model-viewer { height: 40dvh; } }

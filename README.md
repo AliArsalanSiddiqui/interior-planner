@@ -27,7 +27,15 @@ HCI Lab project (SEL-320). A free web app where users choose the rooms in their 
 - Undo / redo, autosave, thumbnails, export image, share by read-only link, "Save a copy"
 - Keyboard: arrows nudge, R rotate, Delete remove, Ctrl+Z / Ctrl+Y, Ctrl+D duplicate
 
-**Planned last phase:** AR preview of one furniture piece (Google `<model-viewer>` + GLTFExporter).
+## AR: see a piece in your own room
+
+Select any piece and press **AR** in the bar above it (or **See it in your room (AR)** in the Properties panel). The app builds a real-size 3D model (.glb) of that piece, in its current size, colour and state (for example open or closed curtains), and shows it in a dialog you can turn around.
+
+- **On a phone** the **View in your room** button opens the camera: point it at the floor (or wall, for windows, mirrors, curtains, wall art and wall lights), tap to place the piece at its true size, drag to move it, twist to turn it.
+- **Works in:** Chrome on Android phones that support ARCore (WebXR), and Safari on iPhone (AR Quick Look, built automatically from the same model). On a computer the dialog still shows the 3D model and explains how to open it on a phone.
+- **Needs HTTPS.** AR only runs on a secure address, so test it on your deployed link (Vercel gives you HTTPS), not on a plain `http://` address on your network.
+- Ceiling lights are not offered in AR. Placing a whole room in AR is not supported.
+- Built with Google's `<model-viewer>` (4.1.0) and three.js' GLTFExporter. The viewer loads only when you open the AR dialog, so it does not slow down the rest of the app.
 
 ---
 

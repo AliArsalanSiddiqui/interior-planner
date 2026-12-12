@@ -16,6 +16,7 @@ import { HelpDialog, ShareDialog } from '../components/Dialogs'
 import Icon from '../components/Icon'
 import Tour from '../components/Tour'
 import MoreMenu from '../components/MoreMenu'
+import ArDialog from '../components/ArDialog'
 import { useMediaQuery } from '../hooks'
 import { CATALOG_BY_TYPE } from '../lib/furniture'
 
@@ -63,6 +64,7 @@ export default function Designer({ shared = false }) {
   const canUndo = useDesign((s) => s.past.length > 0)
   const canRedo = useDesign((s) => s.future.length > 0)
   const selectedId = useDesign((s) => s.selectedId)
+  const arItemId = useDesign((s) => s.arItemId)
   const isMobile = useMediaQuery('(max-width: 900px)')
   const [sheet, setSheet] = useState(null) // phone layout: which bottom sheet is open
   const st = useDesign.getState
@@ -207,6 +209,7 @@ export default function Designer({ shared = false }) {
   }
 
   const room = design?.rooms.find((r) => r.id === activeRoomId)
+  const arItem = room?.items.find((i) => i.id === arItemId)
   const furnitureCount = room ? room.items.filter((i) => !CATALOG_BY_TYPE[i.type]?.hole).length : 0
   const overlapCount = useMemo(() => (room ? findOverlaps(room.items).size : 0), [room])
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 3500); return () => clearTimeout(t) }, [toast])
@@ -282,6 +285,7 @@ export default function Designer({ shared = false }) {
         )}
 
         {showHelp && <HelpDialog onClose={() => setShowHelp(false)} onTour={() => { setShowHelp(false); setShowTour(true) }} />}
+        {arItem && <ArDialog item={arItem} units={design.units} onClose={() => st().setAr(null)} />}
         {showTour && <Tour steps={TOUR} onClose={endTour} />}
         {shareUrl && <ShareDialog url={shareUrl} onStop={stopSharing} onClose={() => setShareUrl('')} />}
         {toast && <div className="toast" role="status">{toast}</div>}
@@ -361,6 +365,7 @@ export default function Designer({ shared = false }) {
       </div>
 
       {showHelp && <HelpDialog onClose={() => setShowHelp(false)} onTour={() => { setShowHelp(false); setShowTour(true) }} />}
+      {arItem && <ArDialog item={arItem} units={design.units} onClose={() => st().setAr(null)} />}
       {showTour && <Tour steps={TOUR} onClose={endTour} />}
       {shareUrl && <ShareDialog url={shareUrl} onStop={stopSharing} onClose={() => setShareUrl('')} />}
       {toast && <div className="toast" role="status">{toast}</div>}

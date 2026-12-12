@@ -24,6 +24,7 @@ export const useDesign = create((set, get) => ({
   inside: false, // true once the camera is standing inside the room
   dragging: null,
   resizing: null, // set while a size handle is being dragged
+  arItemId: null, // piece shown in the AR preview dialog
 
   load: (rec) => {
     // saved curtains from before the depth change: give them the new depth so they clear the window sill
@@ -55,6 +56,7 @@ export const useDesign = create((set, get) => ({
   setUnits: (units) => set((s) => ({ design: { ...s.design, units }, dirty: true })),
   setSun: (patch) => set((s) => ({ design: { ...s.design, sun: { ...s.design.sun, ...patch } }, dirty: true })),
   setView: (view) => set({ view }),
+  setAr: (id) => set({ arItemId: id }),
   setInside: (inside) => set({ inside }),
   setActive: (id) => set({ activeRoomId: id, selectedId: null }),
   select: (id) => set({ selectedId: id }),

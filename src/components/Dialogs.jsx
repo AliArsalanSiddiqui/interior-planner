@@ -12,6 +12,7 @@ export function HelpDialog({ onClose, onTour }) {
           <li><strong>Stack things:</strong> drag a TV, lamp, laptop, vase or books onto a TV unit, table, desk or shelf.</li>
           <li><strong>Look around:</strong> use <b>3D view</b> (drag to turn the room), <b>Top view</b> or <b>Walk inside</b>. Scroll or use + / − to zoom; keep zooming in to step inside the room.</li>
           <li><strong>Curtains:</strong> select them and press Open / Close in the bar above, or in the Properties panel. Closed curtains block the sunlight.</li>
+          <li><strong>AR:</strong> select a piece and press <b>AR</b> (or <b>See it in your room</b>). On a phone it opens your camera so you can place the piece in your real room at its true size. Works in Chrome on Android and Safari on iPhone.</li>
           <li><strong>Colours:</strong> open the Colours tab to recolour walls, floor and furniture together.</li>
           <li><strong>Sunlight &amp; lamps:</strong> shows where the sun shines in through the windows, and turns lamps on.</li>
           <li><strong>Other rooms:</strong> use the room menu at the top (or the [ and ] keys).</li>
