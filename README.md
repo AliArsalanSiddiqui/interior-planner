@@ -1,7 +1,7 @@
 # Room Planner: AR Interior Design and Furniture Planner
 
 **Stack (all free):** React + Vite, Three.js (React Three Fiber + drei), Zustand, Supabase (auth + Postgres), Vercel/Netlify hosting.
-# live demo: https://interior-planner-tan.vercel.app
+live demo: https://interior-planner-tan.vercel.app
 ## What works now
 
 - Login / sign up (email + optional Google), or **Continue as guest** (saved in the browser)
