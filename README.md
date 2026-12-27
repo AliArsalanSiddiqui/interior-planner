@@ -1,7 +1,5 @@
 # Room Planner: AR Interior Design and Furniture Planner
 
-HCI Lab project (SEL-320). A free web app where users choose the rooms in their house, set room sizes in metric or feet/inches, and arrange furniture in an interactive 3D layout (rotate 360° horizontally and vertically), then save and share designs.
-
 **Stack (all free):** React + Vite, Three.js (React Three Fiber + drei), Zustand, Supabase (auth + Postgres), Vercel/Netlify hosting.
 
 ## What works now
